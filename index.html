@@ -2135,14 +2135,19 @@ function snoopyCommand(original){
  if(!raw)return 'I’m here whenever you need me.';
  pendingSnoopyAction=null;
 
- // Theme and navigation controls
- const simpleColorMatch=s.match(/\b(?:change|switch|set)\s+(?:the\s+)?theme\s+to\s+(red|pink|orange|yellow|green|teal|blue|purple|black|brown|grey)\b/);
+ // Theme controls: changing a wallpaper only updates the theme in place.
+ // It must not navigate pages, reload the app, or reset the current section.
+ const simpleColorMatch=s.match(/\b(?:change|switch|set)\s+(?:(?:the|my)\s+)?(?:theme|wallpaper|background)\s+(?:to\s+)?(red|pink|orange|yellow|green|teal|blue|purple|black|brown|grey|gray)\b/);
  if(simpleColorMatch){
-  const colorTheme=themes.find(t=>t.id==='simple-'+simpleColorMatch[1]);
-  if(colorTheme){setTheme(colorTheme.id);return 'Done. I changed your wallpaper to '+colorTheme.name+'.';}
+  const requestedColor=simpleColorMatch[1]==='gray'?'grey':simpleColorMatch[1];
+  const colorTheme=themes.find(t=>t.id==='simple-'+requestedColor);
+  if(colorTheme){
+   setTheme(colorTheme.id);
+   return 'Done. I changed your wallpaper to '+colorTheme.name+'.';
+  }
  }
  const chosen=themes.find(t=>s.includes(t.name.toLowerCase())||s.includes(t.id));
- if(/\b(theme|color|colour|palette)\b/.test(s)){
+ if(/\b(theme|wallpaper|background|color|colour|palette)\b/.test(s)){
   if(chosen){setTheme(chosen.id);return 'Done. I changed SnoopysList to the '+chosen.name+' theme.';}
   return 'I can switch to a character wallpaper or a simple color wallpaper. Try red, pink, orange, yellow, green, teal, blue, purple, black, brown, or grey — or say Snoopy, Lucy, Charlie Brown, Linus, Peppermint Patty, Sally, Marcie, or Woodstock.';
  }
