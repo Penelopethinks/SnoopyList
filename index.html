@@ -789,7 +789,21 @@ body[data-theme="simple-purple"]{--bg:#7952a8;--panel:#fdfaff;--panel2:#eee6f8;-
 body[data-theme="simple-black"]{--bg:#202329;--panel:#2d323a;--panel2:#383f49;--text:#f4f5f7;--muted:#aeb5bf;--accent:#d0d5dd;--accent2:#555d69;--line:#454d58}
 body[data-theme="simple-brown"]{--bg:#79543b;--panel:#fffaf4;--panel2:#f1e5d8;--text:#503724;--muted:#927b67;--accent:#79543b;--accent2:#e5d1bd;--line:#e9dacc}
 body[data-theme="simple-grey"]{--bg:#9299a3;--panel:#fcfcfd;--panel2:#e9ebee;--text:#343a42;--muted:#7e8792;--accent:#626c78;--accent2:#e2e5e9;--line:#d9dde2}
-body[data-theme^="simple-"]::before{background-image:radial-gradient(circle,#ffffff24 1px,transparent 1.8px);background-size:32px 32px;opacity:.48}
+body[data-theme^="simple-"]::before{background-image:none;opacity:0}
+
+
+/* Plain solid previews for the simple color wallpapers */
+.wallpaper-preview[data-wallpaper="simple-red"]{background-image:none;background-color:#b8323e;}
+.wallpaper-preview[data-wallpaper="simple-pink"]{background-image:none;background-color:#f3b6ca;}
+.wallpaper-preview[data-wallpaper="simple-orange"]{background-image:none;background-color:#ed8a32;}
+.wallpaper-preview[data-wallpaper="simple-yellow"]{background-image:none;background-color:#f4d34f;}
+.wallpaper-preview[data-wallpaper="simple-green"]{background-image:none;background-color:#3e875b;}
+.wallpaper-preview[data-wallpaper="simple-teal"]{background-image:none;background-color:#168d87;}
+.wallpaper-preview[data-wallpaper="simple-blue"]{background-image:none;background-color:#397bc2;}
+.wallpaper-preview[data-wallpaper="simple-purple"]{background-image:none;background-color:#7952a8;}
+.wallpaper-preview[data-wallpaper="simple-black"]{background-image:none;background-color:#202329;}
+.wallpaper-preview[data-wallpaper="simple-brown"]{background-image:none;background-color:#79543b;}
+.wallpaper-preview[data-wallpaper="simple-grey"]{background-image:none;background-color:#9299a3;}
 
 </style>
 </head>
@@ -2122,6 +2136,11 @@ function snoopyCommand(original){
  pendingSnoopyAction=null;
 
  // Theme and navigation controls
+ const simpleColorMatch=s.match(/\b(?:change|switch|set)\s+(?:the\s+)?theme\s+to\s+(red|pink|orange|yellow|green|teal|blue|purple|black|brown|grey)\b/);
+ if(simpleColorMatch){
+  const colorTheme=themes.find(t=>t.id==='simple-'+simpleColorMatch[1]);
+  if(colorTheme){setTheme(colorTheme.id);return 'Done. I changed your wallpaper to '+colorTheme.name+'.';}
+ }
  const chosen=themes.find(t=>s.includes(t.name.toLowerCase())||s.includes(t.id));
  if(/\b(theme|color|colour|palette)\b/.test(s)){
   if(chosen){setTheme(chosen.id);return 'Done. I changed SnoopysList to the '+chosen.name+' theme.';}
