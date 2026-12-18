@@ -36,6 +36,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  outline-offset:2px;
 }
 
+body[data-theme="snoopy"]{--bg:#f4f0e7;--panel:#fffdf8;--panel2:#eee9df;--text:#282828;--muted:#817b70;--accent:#393939;--accent2:#e5ded0;--line:#e2dbcf}
+body[data-theme="woodstock"]{--bg:#fff6c9;--panel:#fffdf0;--panel2:#fff1a8;--text:#51431b;--muted:#98834a;--accent:#d5a51d;--accent2:#f8e28a;--line:#eee0a9}
+body[data-theme="lucy"]{--bg:#e7effb;--panel:#fff;--panel2:#f2f6fd;--text:#293c59;--muted:#7d8da6;--accent:#456b9e;--accent2:#d3e1f4;--line:#d8e2ef}
+body[data-theme="charliebrown"]{--bg:#fff2c5;--panel:#fffdf4;--panel2:#fbe8a0;--text:#4b3d24;--muted:#94804c;--accent:#c49b25;--accent2:#f4df8e;--line:#ebdda9}
+body[data-theme="linus"]{--bg:#eaf4fc;--panel:#fff;--panel2:#f3f9fe;--text:#2e4962;--muted:#8198aa;--accent:#5d8eb6;--accent2:#d6e9f7;--line:#dceaf4}
+body[data-theme="peppermint"]{--bg:#edf4e8;--panel:#fff;--panel2:#f4f8ef;--text:#344533;--muted:#84947d;--accent:#66875c;--accent2:#dcebd3;--line:#dfe9d9}
+body[data-theme="snoopy"]{background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 3px,transparent 4px),radial-gradient(circle at 82% 72%,rgba(180,168,145,.13) 0 5px,transparent 6px)}
+body[data-theme="woodstock"]{background-image:radial-gradient(circle at 12% 20%,rgba(255,255,255,.75) 0 5px,transparent 6px),radial-gradient(circle at 85% 75%,rgba(231,185,47,.16) 0 8px,transparent 9px)}
+body[data-theme="lucy"]{background-image:linear-gradient(135deg,rgba(255,255,255,.4) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.4) 50%,rgba(255,255,255,.4) 75%,transparent 75%);background-size:42px 42px}
 body[data-theme="midnight"]{
  --bg:#11151c;--panel:#1c222d;--panel2:#252d39;
  --text:#edf1f8;--muted:#9ba7b7;--accent:#aabbd2;
@@ -869,9 +878,13 @@ main{min-width:0;padding:29px 35px 80px}
 
   <div class="chat">
 
-   <div class="chat-head">
-    <strong>Conversation</strong>
-    <button class="small-btn" onclick="clearChat()">Clear chat</button>
+   <div class="chat-head" style="align-items:center;flex-wrap:wrap;gap:10px">
+    <div><strong id="chatAssistantName">Snoopy</strong><div class="muted" style="margin-top:4px">Choose who you want to chat with</div></div>
+    <div class="actions">
+     <button class="small-btn" id="talkSnoopy" onclick="setAssistant('snoopy')">Talk to Snoopy</button>
+     <button class="small-btn" id="talkWoodstock" onclick="setAssistant('woodstock')">Talk to Woodstock</button>
+     <button class="small-btn" onclick="clearChat()">Clear chat</button>
+    </div>
    </div>
 
    <div class="chat-box" id="chatBox">
@@ -1281,25 +1294,21 @@ let calendarDate=new Date();
 let calendarView='month';
 
 const themes=[
- {id:'teal',name:'Teal & Black',colors:['#168d87','#172525','#bde4df']},
- {id:'midnight',name:'Midnight',colors:['#11151c','#aabbd2','#354357']},
- {id:'ocean',name:'Ocean',colors:['#2879b9','#152c45','#c4e1f5']},
- {id:'lavender',name:'Lavender',colors:['#9271c9','#302743','#e1d4f7']},
- {id:'minimal',name:'Minimal',colors:['#555','#202020','#dedede']},
- {id:'forest',name:'Forest',colors:['#527c57','#26352a','#d3e4d1']},
- {id:'rose',name:'Rose',colors:['#b86e87','#402d35','#f0d4df']},
- {id:'arctic',name:'Arctic',colors:['#64a9c5','#203744','#d2edf6']},
- {id:'sunset',name:'Sunset',colors:['#c17d50','#443226','#f2d9c6']},
- {id:'peach',name:'Peach',colors:['#e99a79','#49352e','#f8d7c8']},
- {id:'berry',name:'Berry',colors:['#a85b91','#432b43','#efd2e7']},
- {id:'sage',name:'Soft Sage',colors:['#829b70','#344236','#dce8d2']},
- {id:'sky',name:'Sky Blue',colors:['#6e9fd6','#263b58','#d8e9fb']},
- {id:'cherry',name:'Cherry',colors:['#d65b70','#482a31','#f7d3da']},
- {id:'butter',name:'Buttercream',colors:['#d5ad4d','#493e26','#f6e8b9']},
- {id:'plum',name:'Plum',colors:['#8060aa','#382b4b','#ded2ef']},
- {id:'charcoal',name:'Charcoal',colors:['#d0d5df','#202328','#4a5361']},
- {id:'coral',name:'Coral',colors:['#e77e6c','#49332f','#f8d4cb']},
- {id:'iceblue',name:'Ice Blue',colors:['#5d9eaf','#263b45','#d2e9ef']}
+ {id:'snoopy',name:'Snoopy',colors:['#f5f1e8','#242424','#d8d0c2']},
+ {id:'woodstock',name:'Woodstock',colors:['#fff1a8','#e6b92f','#fff9dc']},
+ {id:'lucy',name:'Lucy',colors:['#dce8fa','#31527e','#ffffff']},
+ {id:'charliebrown',name:'Charlie Brown',colors:['#f8d65c','#493b25','#fff4c4']},
+ {id:'linus',name:'Linus',colors:['#b8d9f2','#486b91','#e9f4fc']},
+ {id:'peppermint',name:'Peppermint Patty',colors:['#d9ead2','#54794e','#f5f8ed']},
+ {id:'midnight',name:'Snoopy at Night',colors:['#11151c','#aabbd2','#354357']},
+ {id:'teal',name:'Snoopy Classic',colors:['#168d87','#172525','#bde4df']},
+ {id:'forest',name:'Woodstock Meadow',colors:['#527c57','#26352a','#d3e4d1']},
+ {id:'rose',name:'Lucy Blue & Rose',colors:['#b86e87','#402d35','#f0d4df']},
+ {id:'sunset',name:'Peanuts Sunset',colors:['#c17d50','#443226','#f2d9c6']},
+ {id:'sky',name:'Blue Blanket',colors:['#6e9fd6','#263b58','#d8e9fb']},
+ {id:'cherry',name:'Red Baron',colors:['#d65b70','#482a31','#f7d3da']},
+ {id:'butter',name:'Woodstock Sunshine',colors:['#d5ad4d','#493e26','#f6e8b9']},
+ {id:'charcoal',name:'Black & White',colors:['#d0d5df','#202328','#4a5361']}
 ];
 
 function save(){
@@ -1394,7 +1403,7 @@ function setTheme(id){
  document.body.dataset.theme=id;
  localStorage.setItem('snoopyslist_theme',id);
  renderThemes();
- toast('Theme changed.');
+ toast('Wallpaper changed to '+(themes.find(t=>t.id===id)?.name||id)+'.');
 }
 
 document.body.dataset.theme=theme;
@@ -1853,15 +1862,33 @@ $('chatForm').onsubmit=e=>{
  sendChat();
 };
 
+let chatAssistant=localStorage.getItem('snoopyslist_assistant')||'snoopy';
+function setAssistant(who){
+ chatAssistant=who==='woodstock'?'woodstock':'snoopy';
+ localStorage.setItem('snoopyslist_assistant',chatAssistant);
+ const name=chatAssistant==='woodstock'?'Woodstock':'Snoopy';
+ $('chatAssistantName').textContent=name;
+ $('chatInput').placeholder='Message '+name+'...';
+ $('typing').textContent=name+' is thinking...';
+ $('talkSnoopy').classList.toggle('active',chatAssistant==='snoopy');
+ $('talkWoodstock').classList.toggle('active',chatAssistant==='woodstock');
+ addMessage(chatAssistant==='woodstock'?'Hi! Woodstock here. Let’s make a plan!':'Hey! I’m Snoopy. What shall we organize?', 'bot');
+}
 function sendChat(){
  let text=$('chatInput').value.trim();
  if(!text)return;
  $('chatInput').value='';
  addMessage(text,'user');
  $('typing').style.display='block';
-
  setTimeout(()=>{
   let result=snoopyCommand(text);
+  if(chatAssistant==='woodstock'){
+   const lower=text.toLowerCase();
+   if(/^(hi|hey|hello)\b/.test(lower)) result='Peep-peep! Hi! Woodstock is here.';
+   else if(/\b(thank|thanks)\b/.test(lower)) result='Peep! You’re welcome. Happy to help!';
+   else if(/\b(joke|fun fact)\b/.test(lower)) result='Peep-peep! Here’s one: why did the planner feel calm? It had everything in its place!';
+   else result='Peep-peep! '+result;
+  }
   $('typing').style.display='none';
   addMessage(result,'bot');
  },350);
@@ -2144,6 +2171,7 @@ $('todayLabel').textContent=new Date().toLocaleDateString(undefined,{
 });
 
 renderAll();
+setAssistant(chatAssistant);
 
 
 
