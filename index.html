@@ -1942,11 +1942,6 @@ function sendChat(){
   const currentAssistant=chatAssistant;
   chatAssistant=respondingAssistant;
   let result=snoopyCommand(text);
-   const lower=text.toLowerCase();
-   else if(/\b(thank|thanks)\b/.test(lower)) result='Peep! You’re welcome. Happy to help!';
-   else if(/\b(joke|fun fact)\b/.test(lower)) result='Peep-peep! Here’s one: why did the planner feel calm? It had everything in its place!';
-   else result='Peep-peep! '+result;
-  }
   chatAssistant=currentAssistant;
   $('typing').style.display='none';
   addMessageFor(respondingAssistant,result,'bot');
