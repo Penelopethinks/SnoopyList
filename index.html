@@ -1356,7 +1356,7 @@ function updateCharacterArtwork(){
 
 function navigate(page){
  if(!$(page))return;
- try{sessionStorage.setItem('snoopyslist_active_page',page);}catch(e){}
+ try{localStorage.setItem('snoopyslist_active_page',page);}catch(e){}
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  $(page).classList.add('active');
  document.querySelectorAll('.nav-btn').forEach(b=>{
@@ -1860,16 +1860,25 @@ $('chatForm').addEventListener('submit',e=>{
 function setAssistant(){chatAssistant='snoopy';localStorage.setItem('snoopyslist_assistant','snoopy');$('chatAssistantName').textContent='Snoopy';$('chatInput').placeholder='Message Snoopy...';$('typing').textContent='Snoopy is thinking...';$('talkSnoopy').classList.add('active');$('chatBox').innerHTML='';if(!chatHistories.snoopy.length)addMessage('Hey! I’m Snoopy. What shall we organize?','bot');else chatHistories.snoopy.forEach(message=>showMessage(message.text,message.type));}
 function sendChat(){
  const input=$('chatInput');
+ if(!input)return;
  const text=input.value.trim();
  if(!text)return;
  input.value='';
  const respondingAssistant=chatAssistant;
+ // Remember the exact section the user was in before Snoopy handles the message.
+ const pageBeforeChat=document.querySelector('.page.active')?.id||'snoopy';
+ try{localStorage.setItem('snoopyslist_active_page',pageBeforeChat);}catch(e){}
  addMessageFor(respondingAssistant,text,'user');
  $('typing').style.display='block';
  window.setTimeout(()=>{
   let result='I had trouble processing that message. Please try again.';
-  try{result=snoopyCommand(text)||'I’m here. What would you like to talk about?';}
-  catch(error){console.error('Snoopy chat error:',error);}
+  try{
+   result=snoopyCommand(text)||'I’m here. What would you like to talk about?';
+  }catch(error){console.error('Snoopy chat error:',error);}
+  // Commands may navigate internally; keep the user in the section where they started chatting.
+  const currentPage=document.querySelector('.page.active')?.id;
+  if(currentPage!==pageBeforeChat)navigate(pageBeforeChat);
+  try{localStorage.setItem('snoopyslist_active_page',pageBeforeChat);}catch(e){}
   $('typing').style.display='none';
   addMessageFor(respondingAssistant,result,'bot');
  },250);
@@ -2153,7 +2162,7 @@ $('todayLabel').textContent=new Date().toLocaleDateString(undefined,{
 renderAll();
 updateCharacterArtwork();
 setAssistant();
-try{const savedPage=sessionStorage.getItem('snoopyslist_active_page');if(savedPage&&$(savedPage))navigate(savedPage);}catch(e){}
+try{const savedPage=localStorage.getItem('snoopyslist_active_page');if(savedPage&&$(savedPage))navigate(savedPage);}catch(e){}
 
 
 
