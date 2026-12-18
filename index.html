@@ -1228,7 +1228,7 @@ main{min-width:0;padding:29px 35px 80px}
 
   <div class="card-title">
    <h2>Appearance and themes</h2>
-   <span class="muted">8 available themes</span>
+   <span class="muted">Peanuts character wallpapers</span>
   </div>
 
   <div class="theme-grid" id="themeGrid"></div>
@@ -1294,21 +1294,12 @@ let calendarDate=new Date();
 let calendarView='month';
 
 const themes=[
- {id:'snoopy',name:'Snoopy',colors:['#f5f1e8','#242424','#d8d0c2']},
- {id:'woodstock',name:'Woodstock',colors:['#fff1a8','#e6b92f','#fff9dc']},
- {id:'lucy',name:'Lucy',colors:['#dce8fa','#31527e','#ffffff']},
- {id:'charliebrown',name:'Charlie Brown',colors:['#f8d65c','#493b25','#fff4c4']},
- {id:'linus',name:'Linus',colors:['#b8d9f2','#486b91','#e9f4fc']},
- {id:'peppermint',name:'Peppermint Patty',colors:['#d9ead2','#54794e','#f5f8ed']},
- {id:'midnight',name:'Snoopy at Night',colors:['#11151c','#aabbd2','#354357']},
- {id:'teal',name:'Snoopy Classic',colors:['#168d87','#172525','#bde4df']},
- {id:'forest',name:'Woodstock Meadow',colors:['#527c57','#26352a','#d3e4d1']},
- {id:'rose',name:'Lucy Blue & Rose',colors:['#b86e87','#402d35','#f0d4df']},
- {id:'sunset',name:'Peanuts Sunset',colors:['#c17d50','#443226','#f2d9c6']},
- {id:'sky',name:'Blue Blanket',colors:['#6e9fd6','#263b58','#d8e9fb']},
- {id:'cherry',name:'Red Baron',colors:['#d65b70','#482a31','#f7d3da']},
- {id:'butter',name:'Woodstock Sunshine',colors:['#d5ad4d','#493e26','#f6e8b9']},
- {id:'charcoal',name:'Black & White',colors:['#d0d5df','#202328','#4a5361']}
+ {id:'snoopy',name:'Snoopy',colors:['#f5f2e9','#292929','#d8d1c5']},
+ {id:'woodstock',name:'Woodstock',colors:['#fff4b8','#e4b72e','#fffbea']},
+ {id:'lucy',name:'Lucy',colors:['#e7edf5','#263c59','#ffffff']},
+ {id:'charliebrown',name:'Charlie Brown',colors:['#f7d34f','#4b3a22','#fff2bd']},
+ {id:'linus',name:'Linus',colors:['#d9e9f7','#6e91b2','#f7fbff']},
+ {id:'peppermint',name:'Peppermint Patty',colors:['#e0ead5','#405c3e','#f7f8ef']}
 ];
 
 function save(){
@@ -1844,12 +1835,32 @@ function renderActivity(){
 
 /* SNOOPY CHAT */
 
-function addMessage(text,type){
+let chatAssistant=localStorage.getItem('snoopyslist_assistant')||'snoopy';
+let chatHistories=(()=>{
+ try{return JSON.parse(localStorage.getItem('snoopyslist_chat_histories'))||{snoopy:[],woodstock:[]};}
+ catch{return {snoopy:[],woodstock:[]};}
+})();
+chatHistories.snoopy=Array.isArray(chatHistories.snoopy)?chatHistories.snoopy:[];
+chatHistories.woodstock=Array.isArray(chatHistories.woodstock)?chatHistories.woodstock:[];
+function saveChatHistories(){
+ localStorage.setItem('snoopyslist_chat_histories',JSON.stringify(chatHistories));
+}
+function showMessage(text,type){
  let el=document.createElement('div');
  el.className='message '+type;
  el.textContent=text;
  $('chatBox').appendChild(el);
  $('chatBox').scrollTop=$('chatBox').scrollHeight;
+}
+function addMessage(text,type){
+ chatHistories[chatAssistant].push({text,type});
+ saveChatHistories();
+ showMessage(text,type);
+}
+function addMessageFor(who,text,type){
+ chatHistories[who].push({text,type});
+ saveChatHistories();
+ if(chatAssistant===who)showMessage(text,type);
 }
 
 function ask(text){
@@ -1862,7 +1873,6 @@ $('chatForm').onsubmit=e=>{
  sendChat();
 };
 
-let chatAssistant=localStorage.getItem('snoopyslist_assistant')||'snoopy';
 function setAssistant(who){
  chatAssistant=who==='woodstock'?'woodstock':'snoopy';
  localStorage.setItem('snoopyslist_assistant',chatAssistant);
@@ -1872,31 +1882,44 @@ function setAssistant(who){
  $('typing').textContent=name+' is thinking...';
  $('talkSnoopy').classList.toggle('active',chatAssistant==='snoopy');
  $('talkWoodstock').classList.toggle('active',chatAssistant==='woodstock');
- addMessage(chatAssistant==='woodstock'?'Hi! Woodstock here. Let’s make a plan!':'Hey! I’m Snoopy. What shall we organize?', 'bot');
+ // Each character has a completely separate conversation history.
+ $('chatBox').innerHTML='';
+ if(!chatHistories[chatAssistant].length){
+  const greeting=chatAssistant==='woodstock'?'Peep-peep! Hi! Woodstock is here. Let’s make a plan!':'Hey! I’m Snoopy. What shall we organize?';
+  addMessage(greeting,'bot');
+ }else{
+  chatHistories[chatAssistant].forEach(message=>showMessage(message.text,message.type));
+ }
 }
 function sendChat(){
  let text=$('chatInput').value.trim();
  if(!text)return;
  $('chatInput').value='';
- addMessage(text,'user');
+ const respondingAssistant=chatAssistant;
+ addMessageFor(respondingAssistant,text,'user');
  $('typing').style.display='block';
  setTimeout(()=>{
+  const currentAssistant=chatAssistant;
+  chatAssistant=respondingAssistant;
   let result=snoopyCommand(text);
-  if(chatAssistant==='woodstock'){
+  if(respondingAssistant==='woodstock'){
    const lower=text.toLowerCase();
    if(/^(hi|hey|hello)\b/.test(lower)) result='Peep-peep! Hi! Woodstock is here.';
    else if(/\b(thank|thanks)\b/.test(lower)) result='Peep! You’re welcome. Happy to help!';
    else if(/\b(joke|fun fact)\b/.test(lower)) result='Peep-peep! Here’s one: why did the planner feel calm? It had everything in its place!';
    else result='Peep-peep! '+result;
   }
+  chatAssistant=currentAssistant;
   $('typing').style.display='none';
-  addMessage(result,'bot');
+  addMessageFor(respondingAssistant,result,'bot');
  },350);
 }
 
 function clearChat(){
+ chatHistories[chatAssistant]=[];
+ saveChatHistories();
  $('chatBox').innerHTML='';
- addMessage('Chat cleared. What can I help you with?','bot');
+ addMessage(chatAssistant==='woodstock'?'Hi! Woodstock here. Let’s make a plan!':'Hey! I’m Snoopy. What can I help you organize?','bot');
 }
 
 function extract(text,phrases){
