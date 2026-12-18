@@ -1898,15 +1898,107 @@ function snoopyCleanTitle(text){return text.replace(/\b(?:to|in|on)\s+my\s+(?:ca
 function snoopyWarm(text){return text;}
 function snoopyFinish(){const a=pendingSnoopyAction;if(!a)return '';if(a.kind==='reminder'){addReminder({title:a.title,date:a.date||today(),time:a.time||'',details:a.details||'',priority:'Normal',category:'Personal',repeat:a.repeat||'none',subtasks:[],done:false});navigate('reminders');pendingSnoopyAction=null;return 'All set! I added “'+a.title+'” to your reminders'+(a.date?' for '+prettyDate(a.date):'')+(a.time?' at '+a.time:'')+(a.repeat&&a.repeat!=='none'?' — repeating '+a.repeat:'')+'.';}if(a.kind==='event'){addEvent({title:a.title,date:a.date||today(),time:a.time||'',category:'Personal',repeat:a.repeat||'none',details:a.details||''});navigate('calendar');pendingSnoopyAction=null;return 'Done! “'+a.title+'” is on your calendar for '+prettyDate(a.date||today())+(a.time?' at '+a.time:'')+(a.repeat&&a.repeat!=='none'?' — repeating '+a.repeat:'')+'.';}if(a.kind==='note'){notes.push({id:uid(),title:a.title,text:a.details||'',folder:'Personal',tags:[],color:'#c9e5df',favorite:false,updated:new Date().toISOString()});save();renderAll();logActivity('Created note: '+a.title);navigate('notes');pendingSnoopyAction=null;return 'Saved! I put “'+a.title+'” in your Notes.';}return '';}
 function snoopyContinue(text){const a=pendingSnoopyAction;if(!a)return null;const s=text.toLowerCase().trim();if(/^(cancel|never mind|nevermind|stop)$/i.test(s)){pendingSnoopyAction=null;return 'No worries — I cancelled that.';}if(a.step==='destination'){if(/calendar|event|schedule/.test(s))a.kind='event';else if(/reminder|remind/.test(s))a.kind='reminder';else if(/note/.test(s))a.kind='note';else return 'Which place should I use: Calendar, Reminders, or Notes?';a.step=a.kind==='note'?'noteDetails':'date';return a.kind==='note'?'What should I call the note, and what would you like it to say?':'What day should I put it on? For example, tomorrow or Friday.';}if(a.step==='date'){a.date=snoopyParseDate(text);if(!a.date)return 'I didn’t catch the date. Try “tomorrow,” “Friday,” or “January 12.”';a.step='time';return 'What time should I put down? You can say “4 pm” or “4:30 pm,” or say “no time.”';}if(a.step==='time'){if(!/^(no time|none|skip|any time)$/i.test(s)){a.time=snoopyParseTime(text);if(!a.time)return 'I didn’t quite catch that time. Try “4 pm” or “4:30 pm,” or say “no time.”';}a.step='repeat';return 'Should it repeat? I can set it for every day, every week, every month, or just once.';}if(a.step==='repeat'){if(!/^(no|nope|once|just once|no repeat|does not repeat|doesn't repeat|skip)$/i.test(s)){a.repeat=snoopyParseRepeat(text);if(!a.repeat)return 'Would you like it to repeat every day, every week, every month, or just once?';}else a.repeat='none';return snoopyFinish();}if(a.step==='finish')return snoopyFinish();if(a.step==='noteDetails'){const parts=text.split(/\s+(?:—|–|:)\s+/);a.title=parts.shift().trim()||'Quick note';a.details=parts.join(' — ').trim();if(!a.details){a.step='noteBody';return 'What should I write inside the note?';}return snoopyFinish();}if(a.step==='noteBody'){a.details=text.trim();return snoopyFinish();}return null;}
-function snoopyCommand(original){const s=original.toLowerCase().trim();const pending=snoopyContinue(original);if(pending!==null)return pending;
- const chosen=themes.find(t=>s.includes(t.name.toLowerCase())||s.includes(t.id));if(/\b(theme|color|colour|palette)\b/.test(s)){if(chosen){setTheme(chosen.id);return 'Oh, that looks lovely! I switched the app to '+chosen.name+'.';}return 'I have Teal & Black, Midnight, Ocean, Lavender, Minimal, Forest, Rose, Arctic, Sunset, Peach, Berry, Soft Sage, Sky Blue, Cherry, Buttercream, Plum, Charcoal, Coral, and Ice Blue. Which one should I use?';}
- if(/\b(open|show|go to)\s+(my\s+)?reminders\b/.test(s)){navigate('reminders');return 'Here are your reminders. Anything you want to add?';}if(/\b(open|show|go to)\s+(my\s+)?notes\b/.test(s)){navigate('notes');return 'Here are your notes. Want me to write something down?';}if(/\b(open|show|go to)\s+(my\s+)?calendar\b/.test(s)){navigate('calendar');return 'Here’s your calendar!';}if(/\b(open settings|go home)\b/.test(s)){navigate(s.includes('settings')?'settings':'home');return 'There you go!';}
- const adding=/^(please\s+)?(can you\s+)?(add|put|save|schedule|create|make)\b/.test(s)||/\bremind me to\b/.test(s)||/\bwrite down\b/.test(s);
- if(adding){let kind='';if(/\b(reminders?|remind me)\b/.test(s))kind='reminder';else if(/\b(calendar|event|schedule)\b/.test(s))kind='event';else if(/\b(notes?|write down)\b/.test(s))kind='note';let raw=original.replace(/^(please\s+)?(can you\s+)?(add|put|save|schedule|create|make)\s+/i,'').replace(/^remind me to\s+/i,'').replace(/\b(?:to|in|on)\s+my\s+(?:calendar|reminders?|notes?)\b/ig,'').replace(/\b(?:a reminder|an event|a note)\b/ig,'').trim();let title=snoopyCleanTitle(raw.replace(/^\s*(?:a|an|the)\s+/i,''));if(!kind){pendingSnoopyAction={title:title||'',step:'destination'};return title?'Sure! Where should I put “'+title+'” — Calendar, Reminders, or Notes?':'Of course. What would you like me to add?';}if(kind==='note'){const bits=raw.split(/\s+(?:—|–|:)\s+/);let nt=snoopyCleanTitle(bits[0])||'Quick note';let body=bits.slice(1).join(' — ').trim();pendingSnoopyAction={kind,title:nt,details:body,step:body?'finish':'noteBody'};if(body)return snoopyFinish();return 'Absolutely. What should I write in the note?';}if(!title){pendingSnoopyAction={kind,step:'title'};return 'What should I call it?';}pendingSnoopyAction={kind,title,date:snoopyParseDate(original),time:snoopyParseTime(original),repeat:snoopyParseRepeat(original)||'none'};if(!pendingSnoopyAction.date){pendingSnoopyAction.step='date';return 'Got it — “'+title+'”. What day should I put it on?';}if(!pendingSnoopyAction.time){pendingSnoopyAction.step='time';return 'What time should I use? You can also say “no time.”';}if(!snoopyParseRepeat(original)){pendingSnoopyAction.step='repeat';return 'Should it repeat every day, every week, every month, or just once?';}return snoopyFinish();}
- if(pendingSnoopyAction&&pendingSnoopyAction.step==='title'){pendingSnoopyAction.title=original.trim();pendingSnoopyAction.step='date';return 'Great. What day should I put “'+pendingSnoopyAction.title+'” on?';}
- const match=(arr)=>arr.find(x=>x.title&&s.includes(x.title.toLowerCase()));if(/\b(show|list|what are)\s+(my\s+)?reminders\b/.test(s)){let l=reminders.filter(x=>!x.done);return l.length?'Here’s what you’ve got:\n'+l.map(x=>'• '+x.title+' — '+prettyDate(x.date)+(x.time?' at '+x.time:'')).join('\n'):'No active reminders right now. Enjoy the breathing room!';}if(/\b(show|list|what are)\s+(my\s+)?notes\b/.test(s))return notes.length?'Here are your notes:\n'+notes.map(n=>'• '+n.title+(n.text?' — '+n.text.slice(0,100):'')).join('\n'):'Your notes are empty so far.';if(/\b(show|list|what is on)\b.*\b(calendar|schedule)\b/.test(s)){let l=events.filter(x=>x.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return l.length?'Here’s what’s coming up:\n'+l.map(x=>'• '+x.title+' — '+prettyDate(x.date)+(x.time?' at '+x.time:'')).join('\n'):'Your calendar is clear!';}
- if(/\b(complete|finish|mark)\b.*\breminder\b/.test(s)){let r=match(reminders);if(!r)return 'Which reminder should I mark complete? Tell me its name.';r.done=true;save();renderAll();logActivity('Completed '+r.title);return 'All done — I marked “'+r.title+'” complete.';}if(/\b(delete|remove)\b.*\breminder\b/.test(s)){let r=match(reminders);if(!r)return 'Which reminder should I remove?';deleteReminder(r.id);return 'I removed “'+r.title+'” from your reminders.';}if(/\b(delete|remove)\b.*\bnote\b/.test(s)){let n=match(notes);if(!n)return 'Which note should I remove?';deleteNote(n.id);return 'I deleted “'+n.title+'” from your Notes.';}if(/\b(delete|remove)\b.*\b(event|calendar)\b/.test(s)){let e=match(events);if(!e)return 'Which event should I remove?';removeEvent(e.id);return 'I took “'+e.title+'” off your calendar.';}
- if(/\b(hello|hi|hey)\b/.test(s))return 'Hey! Good to see you. What can I help you get organized today?';if(/\b(thanks|thank you)\b/.test(s))return 'You’re very welcome. That’s what I’m here for!';if(/\b(help|what can you do)\b/.test(s))return 'I can add things to your Calendar, Reminders, and Notes; ask you for missing dates, times, and repeat settings; show or remove saved items; complete reminders; and change the app’s colors. Try “Add dance practice” and I’ll ask a few questions.';return 'I’m listening! Tell me what you need, and we’ll figure it out together. You can say “Add dance practice” or “Remind me to pack tomorrow at 4 pm.”';}
+function snoopyCommand(original){
+ const raw=String(original||'').trim();
+ const s=raw.toLowerCase();
+ if(!raw)return 'I’m here whenever you need me.';
+ pendingSnoopyAction=null;
+
+ // Theme and navigation controls
+ const chosen=themes.find(t=>s.includes(t.name.toLowerCase())||s.includes(t.id));
+ if(/\b(theme|color|colour|palette)\b/.test(s)){
+  if(chosen){setTheme(chosen.id);return 'Done. I changed SnoopysList to the '+chosen.name+' theme.';}
+  return 'I can switch between the available SnoopysList themes. Say the name of the theme you want, such as Lavender, Midnight, Ocean, or Teal.';
+ }
+ if(/\b(open|show|go to)\s+(my\s+)?reminders\b/.test(s)){navigate('reminders');return 'Here are your reminders.';}
+ if(/\b(open|show|go to)\s+(my\s+)?notes\b/.test(s)){navigate('notes');return 'Here are your notes.';}
+ if(/\b(open|show|go to)\s+(my\s+)?calendar\b/.test(s)){navigate('calendar');return 'Here’s your calendar.';}
+ if(/\b(open settings|go home)\b/.test(s)){navigate(s.includes('settings')?'settings':'home');return 'You’re all set.';}
+
+ // Calendar lookup
+ if(/\b(what('?s| is) on|show|list|check|view)\b.*\b(calendar|schedule|events?)\b/.test(s)){
+  const list=events.filter(x=>x.date>=today()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  return list.length?'Here’s what is coming up on your calendar:\n'+list.map(x=>'• '+x.title+' — '+prettyDate(x.date)+(x.time?' at '+x.time:'')).join('\n'):'Your calendar is clear. Nothing is scheduled yet.';
+ }
+
+ // Add calendar events from direct commands or ordinary statements about plans.
+ const hasDate=!!snoopyParseDate(raw);
+ const hasTime=!!snoopyParseTime(raw);
+ const explicitCalendar=/\b(calendar|event|schedule|put on|add to|on my calendar|into my calendar)\b/.test(s);
+ const planLanguage=/\b(i have|i've got|i got|there is|there's|we have|i need to attend|going to|happening|appointment|meeting|practice|rehearsal|class|lesson|game|party|birthday|concert|show|trip|visit|dentist|doctor)\b/.test(s);
+ const addVerb=/\b(add|put|save|schedule|create|book|plan)\b/.test(s);
+ const calendarIntent=(explicitCalendar&&(addVerb||/\b(calendar|event|schedule)\b/.test(s)))||(planLanguage&&(hasDate||hasTime));
+ if(calendarIntent){
+  let title=raw
+   .replace(/^(?:hey snoopy[, ]*)?(?:please\s+)?(?:can you\s+)?(?:add|put|save|schedule|create|book|plan)\s+/i,'')
+   .replace(/^(?:i have|i've got|i got|we have|there is|there's)\s+/i,'')
+   .replace(/^(?:an?|the)\s+/i,'')
+   .replace(/\b(?:to|on|in)\s+(?:my\s+)?calendar\b/ig,' ')
+   .replace(/\b(?:calendar event|event on my calendar)\b/ig,' ')
+   .replace(/\b(?:this|next)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,' ')
+   .replace(/\b(?:today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,' ')
+   .replace(/\bin\s+\d+\s+days?\b/ig,' ')
+   .replace(/\b(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\s+\d{1,2}(?:st|nd|rd|th)?\b/ig,' ')
+   .replace(/\b20\d{2}-\d{2}-\d{2}\b/g,' ')
+   .replace(/\b(?:at\s*)?\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/ig,' ')
+   .replace(/\b(?:every\s+)?(?:day|week|month|daily|weekly|monthly)\b/ig,' ')
+   .replace(/\s+/g,' ').replace(/^[\s:,-]+|[\s:,-]+$/g,'').trim();
+  title=title.replace(/\b(?:please|thanks|thank you)\b/ig,'').trim();
+  if(!title)title='New calendar event';
+  const date=snoopyParseDate(raw)||today();
+  const time=snoopyParseTime(raw)||'';
+  const repeat=snoopyParseRepeat(raw)||'none';
+  addEvent({title,date,time,category:'Personal',repeat,details:''});
+  navigate('calendar');
+  return 'Added “'+title+'” to your calendar for '+prettyDate(date)+(time?' at '+time:'')+(repeat!=='none'?' — repeating '+repeat:'')+'. I’ll use today when no date is mentioned and leave the time blank when no time is given.';
+ }
+
+ // Keep the other organizer features available without follow-up questions.
+ if(/^(please\s+)?(can you\s+)?(add|create|save|write)\b/.test(s)&&/\b(reminders?|remind me)\b/.test(s)){
+  let title=raw.replace(/^(please\s+)?(can you\s+)?(add|create|save|write)\s+/i,'').replace(/\b(?:to|in|on)\s+my\s+reminders?\b/ig,'').replace(/\breminder\b/ig,'').replace(/\b(?:today|tomorrow|next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,'').replace(/\b(?:at\s*)?\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/ig,'').trim()||'New reminder';
+  const date=snoopyParseDate(raw)||today(),time=snoopyParseTime(raw)||'';
+  addReminder({title,date,time,details:'',priority:'Normal',category:'Personal',repeat:snoopyParseRepeat(raw)||'none',subtasks:[],done:false});
+  navigate('reminders');
+  return 'Added “'+title+'” to your reminders for '+prettyDate(date)+(time?' at '+time:'')+'.';
+ }
+ if(/^(please\s+)?(can you\s+)?(add|create|save|write)\b/.test(s)&&/\b(note|notes|write down)\b/.test(s)){
+  let title=raw.replace(/^(please\s+)?(can you\s+)?(add|create|save|write)\s+/i,'').replace(/\b(?:to|in|on)\s+my\s+notes?\b/ig,'').replace(/\bnotes?\b/ig,'').replace(/\bwrite down\b/ig,'').trim()||'Quick note';
+  notes.push({id:uid(),title,text:'',folder:'Personal',tags:[],color:'#c9e5df',favorite:false,updated:new Date().toISOString()});
+  save();renderAll();logActivity('Created note: '+title);navigate('notes');
+  return 'Saved “'+title+'” in your Notes.';
+ }
+
+ const match=arr=>arr.find(x=>x.title&&s.includes(x.title.toLowerCase()));
+ if(/\b(show|list|what are)\s+(my\s+)?reminders\b/.test(s)){
+  const list=reminders.filter(x=>!x.done);
+  return list.length?'Here are your active reminders:\n'+list.map(x=>'• '+x.title+' — '+prettyDate(x.date)+(x.time?' at '+x.time:'')).join('\n'):'You have no active reminders.';
+ }
+ if(/\b(show|list|what are)\s+(my\s+)?notes\b/.test(s))
+  return notes.length?'Here are your notes:\n'+notes.map(n=>'• '+n.title+(n.text?' — '+n.text.slice(0,100):'')).join('\n'):'Your Notes are empty.';
+ if(/\b(complete|finish|mark)\b.*\breminder\b/.test(s)){
+  const r=match(reminders);if(!r)return 'I couldn’t find a matching reminder. Include its title and I can mark it complete.';
+  r.done=true;save();renderAll();logActivity('Completed '+r.title);return 'Done. I marked “'+r.title+'” complete.';
+ }
+ if(/\b(delete|remove)\b.*\breminder\b/.test(s)){
+  const r=match(reminders);if(!r)return 'I couldn’t find a matching reminder to remove.';
+  deleteReminder(r.id);return 'Removed “'+r.title+'” from your reminders.';
+ }
+ if(/\b(delete|remove)\b.*\bnote\b/.test(s)){
+  const n=match(notes);if(!n)return 'I couldn’t find a matching note to remove.';
+  deleteNote(n.id);return 'Deleted “'+n.title+'” from your Notes.';
+ }
+ if(/\b(delete|remove)\b.*\b(event|calendar)\b/.test(s)){
+  const e=match(events);if(!e)return 'I couldn’t find a matching calendar event to remove.';
+  removeEvent(e.id);return 'Removed “'+e.title+'” from your calendar.';
+ }
+
+ if(/\b(hello|hi|hey)\b/.test(s))return 'Hey! I’m Snoopy. It’s nice to chat with you.';
+ if(/\b(thanks|thank you)\b/.test(s))return 'You’re very welcome. I’m always happy to help.';
+ if(/\bhow are you\b/.test(s))return 'I’m doing great and ready to help keep SnoopysList organized.';
+ if(/\b(help|what can you do)\b/.test(s))return 'I can chat with you, add events to your calendar from everyday messages, manage reminders and notes, show your schedule, and change the app theme. I won’t ask follow-up questions. If a date is missing, I’ll use today; if a time is missing, I’ll leave it blank.';
+ if(/\b(thank|good morning|good night|good afternoon)\b/.test(s))return 'That’s lovely. I hope your day is going well.';
+ return 'I’m here with you. I can chat about everyday things, and I can also organize your plans whenever you mention an event.';
+}
 
 /* BACKUP */
 
