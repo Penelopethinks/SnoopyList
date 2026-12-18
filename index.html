@@ -105,6 +105,27 @@ body[data-theme="charcoal"]{--bg:#202328;--panel:#2b3038;--panel2:#343a44;--text
 body[data-theme="coral"]{--bg:#fff0eb;--panel:#fff;--panel2:#fff7f4;--text:#49332f;--muted:#a58a82;--accent:#e77e6c;--accent2:#f8d4cb;--line:#f0ded8}
 body[data-theme="iceblue"]{--bg:#edf4f7;--panel:#fff;--panel2:#f6fafc;--text:#263b45;--muted:#8199a3;--accent:#5d9eaf;--accent2:#d2e9ef;--line:#dce9ed}
 
+/* PLAYFUL WALLPAPER PATTERNS */
+body[data-theme="snoopy"]{background-image:radial-gradient(circle,rgba(57,57,57,.13) 2px,transparent 2.8px);background-size:27px 27px}
+body[data-theme="woodstock"]{background-image:radial-gradient(circle at 12px 12px,rgba(213,165,29,.20) 3px,transparent 3.8px),radial-gradient(circle at 28px 28px,rgba(255,255,255,.8) 3px,transparent 4px);background-size:40px 40px}
+body[data-theme="lucy"]{background-image:repeating-linear-gradient(135deg,rgba(69,107,158,.10) 0 7px,transparent 7px 18px)}
+body[data-theme="charliebrown"]{background-image:repeating-linear-gradient(135deg,rgba(196,155,37,.14) 0 9px,transparent 9px 20px)}
+body[data-theme="linus"]{background-image:radial-gradient(ellipse at center,rgba(93,142,182,.16) 0 2px,transparent 3px);background-size:36px 36px}
+body[data-theme="peppermint"]{background-image:repeating-linear-gradient(0deg,rgba(102,135,92,.09) 0 2px,transparent 2px 22px),repeating-linear-gradient(90deg,rgba(102,135,92,.09) 0 2px,transparent 2px 22px)}
+body[data-theme="heartfelt"]{background-color:#fff0f3;background-image:radial-gradient(circle at 12px 13px,#c65d7922 0 5px,transparent 5.8px),radial-gradient(circle at 18px 8px,#c65d7922 0 5px,transparent 5.8px);background-size:38px 34px}
+body[data-theme="bubblegum"]{background-image:radial-gradient(circle at 20% 25%,#bd6ca222 0 4px,transparent 5px),radial-gradient(circle at 75% 65%,#e9a9ce55 0 5px,transparent 6px),radial-gradient(circle at 50% 85%,#bd6ca222 0 3px,transparent 4px);background-size:58px 58px}
+body[data-theme="lemonade"]{background-image:repeating-linear-gradient(0deg,#c7a33c16 0 10px,transparent 10px 20px),repeating-linear-gradient(90deg,#c7a33c16 0 10px,transparent 10px 20px)}
+body[data-theme="lavender"]{background-image:radial-gradient(circle at 50% 50%,#9275b822 0 2px,transparent 3px),radial-gradient(circle at 50% 0%,#9275b822 0 5px,transparent 6px);background-size:34px 34px}
+body[data-theme="ocean"]{background-image:repeating-radial-gradient(ellipse at 0 100%,transparent 0 14px,#438eaf18 15px 17px,transparent 18px 30px)}
+body[data-theme="midnight"]{background-image:radial-gradient(circle,#dce8ff55 1px,transparent 1.8px),radial-gradient(circle,#aabbd233 1.5px,transparent 2px);background-size:31px 31px,53px 53px}
+body[data-theme="rose"]{background-image:radial-gradient(ellipse at 50% 0%,#b86e871c 0 13px,transparent 14px);background-size:38px 22px}
+body[data-theme="forest"]{background-image:radial-gradient(ellipse 6px 12px at 50% 50%,#527c5720 98%,transparent);background-size:34px 34px}
+body[data-theme="peach"]{background-image:radial-gradient(circle,#dc8c6d26 3px,transparent 4px);background-size:25px 25px}
+body[data-theme="rainbow"]{background-image:repeating-linear-gradient(135deg,#e8a0a020 0 9px,#e8c98b20 9px 18px,#a8c9b020 18px 27px,#9fbbe020 27px 36px,#c5a9df20 36px 45px,transparent 45px 54px)}
+body[data-theme="cherry"]{background-image:conic-gradient(#d65b7014 25%,transparent 0 50%,#d65b7014 0 75%,transparent 0);background-size:28px 28px}
+body[data-theme="sky"]{background-image:radial-gradient(ellipse at 50% 100%,#6e9fd622 0 35%,transparent 36%);background-size:66px 40px}
+
+
 button.primary{
  background:var(--accent);
  color:white;
@@ -656,6 +677,12 @@ main{min-width:0;padding:29px 35px 80px}
 .swatches{display:flex;gap:5px;margin-bottom:10px}
 .swatches span{width:22px;height:22px;border-radius:50%}
 .theme-option strong{font-size:12px}
+
+.wallpaper-preview{height:76px;border-radius:9px;margin-bottom:10px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);background-image:radial-gradient(circle,var(--preview-ink)33 2px,transparent 3px);background-size:18px 18px}
+.wallpaper-preview span{font-size:30px;color:var(--preview-ink);opacity:.78;text-shadow:0 1px 2px #fff8}
+.theme-option:hover .wallpaper-preview{transform:scale(1.015)}
+.wallpaper-preview{transition:transform .2s ease}
+
 
 /* RESPONSIVE */
 
@@ -1294,12 +1321,24 @@ let calendarDate=new Date();
 let calendarView='month';
 
 const themes=[
- {id:'snoopy',name:'Snoopy',colors:['#f5f2e9','#292929','#d8d1c5']},
- {id:'woodstock',name:'Woodstock',colors:['#fff4b8','#e4b72e','#fffbea']},
- {id:'lucy',name:'Lucy',colors:['#e7edf5','#263c59','#ffffff']},
- {id:'charliebrown',name:'Charlie Brown',colors:['#f7d34f','#4b3a22','#fff2bd']},
- {id:'linus',name:'Linus',colors:['#d9e9f7','#6e91b2','#f7fbff']},
- {id:'peppermint',name:'Peppermint Patty',colors:['#e0ead5','#405c3e','#f7f8ef']}
+ {id:'snoopy',name:'Snoopy · Polka Dots',colors:['#f5f2e9','#292929','#d8d1c5']},
+ {id:'woodstock',name:'Woodstock · Sunshine',colors:['#fff4b8','#e4b72e','#fffbea']},
+ {id:'lucy',name:'Lucy · Blue Stripes',colors:['#e7edf5','#263c59','#ffffff']},
+ {id:'charliebrown',name:'Charlie Brown · Zigzags',colors:['#f7d34f','#4b3a22','#fff2bd']},
+ {id:'linus',name:'Linus · Soft Stars',colors:['#d9e9f7','#6e91b2','#f7fbff']},
+ {id:'peppermint',name:'Peppermint Patty · Checks',colors:['#e0ead5','#405c3e','#f7f8ef']},
+ {id:'heartfelt',name:'Heartfelt · Tiny Hearts',colors:['#fff0f3','#c65d79','#fffafd']},
+ {id:'bubblegum',name:'Bubblegum · Confetti',colors:['#fce8f4','#bd6ca2','#fff8fc']},
+ {id:'lemonade',name:'Lemonade · Gingham',colors:['#fff8d9','#c7a33c','#fffdf0']},
+ {id:'lavender',name:'Lavender · Daisies',colors:['#f1eafa','#9275b8','#fffaff']},
+ {id:'ocean',name:'Ocean · Waves',colors:['#e8f5fb','#438eaf','#f9fdff']},
+ {id:'midnight',name:'Midnight · Stars',colors:['#171d2b','#aabbd2','#29364a']},
+ {id:'rose',name:'Rose · Scallops',colors:['#f8e9ed','#b86e87','#fff8fa']},
+ {id:'forest',name:'Forest · Leaves',colors:['#eaf1e7','#527c57','#fbfdf9']},
+ {id:'peach',name:'Peaches · Dots',colors:['#fff0e8','#dc8c6d','#fffaf6']},
+ {id:'rainbow',name:'Rainbow · Stripes',colors:['#fdf0ed','#a66e9e','#fffdf7']},
+ {id:'cherry',name:'Cherry · Checkerboard',colors:['#fff0f1','#d65b70','#fffafa']},
+ {id:'sky',name:'Cloud Nine · Clouds',colors:['#edf5ff','#6e9fd6','#ffffff']}
 ];
 
 function save(){
@@ -1402,11 +1441,12 @@ document.body.dataset.theme=theme;
 function renderThemes(){
  $('themeGrid').innerHTML=themes.map(t=>`
   <button class="theme-option ${theme===t.id?'active':''}" onclick="setTheme('${t.id}')">
-   <div class="swatches">
-    ${t.colors.map(c=>`<span style="background:${c}"></span>`).join('')}
+   <div class="wallpaper-preview wallpaper-${t.id}" style="background-color:${t.colors[0]};--preview-ink:${t.colors[1]}">
+    <span>${t.id==='heartfelt'?'♥':t.id==='woodstock'?'✦':t.id==='midnight'?'✧':t.id==='lavender'?'✿':t.id==='ocean'?'≈':t.id==='rainbow'?'▥':t.id==='cherry'?'▦':t.id==='sky'?'☁':t.id==='forest'?'❧':t.id==='lemonade'?'▧':t.id==='bubblegum'?'·':t.id==='rose'?'⌒':t.id==='peach'?'●':t.id==='lucy'?'╱':t.id==='charliebrown'?'⌁':t.id==='linus'?'✧':t.id==='peppermint'?'▦':'●'}</span>
    </div>
+   <div class="swatches">${t.colors.map(c=>`<span style="background:${c}"></span>`).join('')}</div>
    <strong>${t.name}</strong>
-   <div class="muted" style="margin-top:5px">${theme===t.id?'Currently selected':'Select theme'}</div>
+   <div class="muted" style="margin-top:5px">${theme===t.id?'Currently selected':'Select wallpaper'}</div>
   </button>
  `).join('');
 }
