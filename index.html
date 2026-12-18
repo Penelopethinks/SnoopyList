@@ -862,10 +862,10 @@ body[data-theme="woodstock"]::before{background-image:radial-gradient(ellipse at
 
    <div class="typing" id="typing">Snoopy is thinking...</div>
 
-   <form class="chat-input" id="chatForm">
-    <input id="chatInput" placeholder="Message Snoopy..." autocomplete="off" required>
-    <button class="primary" type="submit">Send</button>
-   </form>
+   <div class="chat-input" id="chatForm" role="group" aria-label="Message Snoopy">
+    <input id="chatInput" type="text" placeholder="Message Snoopy..." autocomplete="off">
+    <button class="primary" id="sendChatButton" type="button" onclick="sendChat()">Send</button>
+   </div>
 
    <div class="chat-suggestions">
     <button onclick="ask('Show my reminders')">My reminders</button>
@@ -1851,11 +1851,15 @@ function ask(text){
  sendChat();
 }
 
-$('chatForm').addEventListener('submit',e=>{
- e.preventDefault();
- e.stopPropagation();
- sendChat();
-});
+// Use a keyboard handler instead of a form submit. Enter can never trigger
+// native form navigation or reload the app.
+$('chatInput').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){
+  e.preventDefault();
+  e.stopPropagation();
+  sendChat();
+ }
+},true);
 
 function setAssistant(){chatAssistant='snoopy';localStorage.setItem('snoopyslist_assistant','snoopy');$('chatAssistantName').textContent='Snoopy';$('chatInput').placeholder='Message Snoopy...';$('typing').textContent='Snoopy is thinking...';$('talkSnoopy').classList.add('active');$('chatBox').innerHTML='';if(!chatHistories.snoopy.length)addMessage('Hey! I’m Snoopy. What shall we organize?','bot');else chatHistories.snoopy.forEach(message=>showMessage(message.text,message.type));}
 function sendChat(){
