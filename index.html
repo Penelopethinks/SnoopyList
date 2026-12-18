@@ -1823,8 +1823,14 @@ function renderActivity(){
 let chatAssistant='snoopy';
 localStorage.setItem('snoopyslist_assistant','snoopy');
 let chatHistories=(()=>{
+ try{
+  const saved=JSON.parse(localStorage.getItem('snoopyslist_chat_histories')||'{}');
+  return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{snoopy:[]};
+ }catch(error){
+  return {snoopy:[]};
+ }
 })();
-chatHistories.snoopy=Array.isArray(chatHistories.snoopy)?chatHistories.snoopy:[];
+if(!Array.isArray(chatHistories.snoopy))chatHistories.snoopy=[];
 function saveChatHistories(){
  localStorage.setItem('snoopyslist_chat_histories',JSON.stringify(chatHistories));
 }
