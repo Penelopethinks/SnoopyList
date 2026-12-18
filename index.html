@@ -776,6 +776,21 @@ body[data-theme="woodstock"]::before{background-image:radial-gradient(ellipse at
 .wallpaper-preview[data-wallpaper="marcie"]{background-image:repeating-linear-gradient(0deg,#49336f44 0 2px,transparent 2px 10px),repeating-linear-gradient(90deg,#49336f44 0 2px,transparent 2px 10px)}
 .wallpaper-preview[data-wallpaper="woodstock"]{background-image:radial-gradient(circle,#e87524aa 0 5px,transparent 6px),repeating-linear-gradient(135deg,#fff9c988 0 6px,transparent 6px 17px);background-size:26px 26px,100% 100%}
 
+
+/* SIMPLE SOLID-COLOR WALLPAPERS */
+body[data-theme="simple-red"]{--bg:#b8323e;--panel:#fffafa;--panel2:#f9e5e6;--text:#51252a;--muted:#987078;--accent:#a52c39;--accent2:#f0c4c7;--line:#ecd0d2}
+body[data-theme="simple-pink"]{--bg:#f3b6ca;--panel:#fffafd;--panel2:#fbe4ed;--text:#63364a;--muted:#9b7183;--accent:#b64f7c;--accent2:#f5d2e0;--line:#efd5df}
+body[data-theme="simple-orange"]{--bg:#ed8a32;--panel:#fffaf3;--panel2:#ffead4;--text:#5b351d;--muted:#9d795b;--accent:#c66a1e;--accent2:#f7d3ad;--line:#efd9c2}
+body[data-theme="simple-yellow"]{--bg:#f4d34f;--panel:#fffdf0;--panel2:#fff2b8;--text:#574719;--muted:#94804b;--accent:#bd9421;--accent2:#f5e4a0;--line:#eee1b6}
+body[data-theme="simple-green"]{--bg:#3e875b;--panel:#fbfffc;--panel2:#e5f2e8;--text:#294c36;--muted:#779481;--accent:#36764f;--accent2:#cce5d2;--line:#d4e6d9}
+body[data-theme="simple-teal"]{--bg:#168d87;--panel:#fbffff;--panel2:#e2f4f2;--text:#174b49;--muted:#729592;--accent:#168d87;--accent2:#bde4df;--line:#d2e9e6}
+body[data-theme="simple-blue"]{--bg:#397bc2;--panel:#fbfdff;--panel2:#e5effb;--text:#24466b;--muted:#7890ad;--accent:#397bc2;--accent2:#cbdff6;--line:#d5e2f0}
+body[data-theme="simple-purple"]{--bg:#7952a8;--panel:#fdfaff;--panel2:#eee6f8;--text:#493563;--muted:#8e7ca4;--accent:#7952a8;--accent2:#dfd0f1;--line:#e4d9ef}
+body[data-theme="simple-black"]{--bg:#202329;--panel:#2d323a;--panel2:#383f49;--text:#f4f5f7;--muted:#aeb5bf;--accent:#d0d5dd;--accent2:#555d69;--line:#454d58}
+body[data-theme="simple-brown"]{--bg:#79543b;--panel:#fffaf4;--panel2:#f1e5d8;--text:#503724;--muted:#927b67;--accent:#79543b;--accent2:#e5d1bd;--line:#e9dacc}
+body[data-theme="simple-grey"]{--bg:#9299a3;--panel:#fcfcfd;--panel2:#e9ebee;--text:#343a42;--muted:#7e8792;--accent:#626c78;--accent2:#e2e5e9;--line:#d9dde2}
+body[data-theme^="simple-"]::before{background-image:radial-gradient(circle,#ffffff24 1px,transparent 1.8px);background-size:32px 32px;opacity:.48}
+
 </style>
 </head>
 
@@ -1375,7 +1390,18 @@ const themes=[
  {id:'peppermint',name:'Peppermint Patty',colors:['#246b4a','#f1e8c9','#d94d43']},
  {id:'sally',name:'Sally',colors:['#ef927c','#702d55','#ffe2d8']},
  {id:'marcie',name:'Marcie',colors:['#49336f','#d7c9f2','#f4efff']},
- {id:'woodstock',name:'Woodstock',colors:['#ffdf35','#e87524','#fff5b5']}
+ {id:'woodstock',name:'Woodstock',colors:['#ffdf35','#e87524','#fff5b5']},
+ {id:'simple-red',name:'Red',colors:['#b8323e','#fff5f5','#f0c4c7']},
+ {id:'simple-pink',name:'Pink',colors:['#f3b6ca','#63364a','#fff0f5']},
+ {id:'simple-orange',name:'Orange',colors:['#ed8a32','#5b351d','#fff0d9']},
+ {id:'simple-yellow',name:'Yellow',colors:['#f4d34f','#574719','#fff9d8']},
+ {id:'simple-green',name:'Green',colors:['#3e875b','#f4fbf5','#cce5d2']},
+ {id:'simple-teal',name:'Teal',colors:['#168d87','#f1fbfa','#bde4df']},
+ {id:'simple-blue',name:'Blue',colors:['#397bc2','#f3f8ff','#cbdff6']},
+ {id:'simple-purple',name:'Purple',colors:['#7952a8','#faf6ff','#dfd0f1']},
+ {id:'simple-black',name:'Black',colors:['#202329','#f4f5f7','#555d69']},
+ {id:'simple-brown',name:'Brown',colors:['#79543b','#fff8f0','#e5d1bd']},
+ {id:'simple-grey',name:'Grey',colors:['#9299a3','#252a31','#e2e5e9']}
 ];
 
 function save(){
@@ -2099,7 +2125,7 @@ function snoopyCommand(original){
  const chosen=themes.find(t=>s.includes(t.name.toLowerCase())||s.includes(t.id));
  if(/\b(theme|color|colour|palette)\b/.test(s)){
   if(chosen){setTheme(chosen.id);return 'Done. I changed SnoopysList to the '+chosen.name+' theme.';}
-  return 'I can switch between the available SnoopysList character wallpapers. Say Snoopy, Lucy, Charlie Brown, Linus, Peppermint Patty, Sally, or Marcie.';
+  return 'I can switch to a character wallpaper or a simple color wallpaper. Try red, pink, orange, yellow, green, teal, blue, purple, black, brown, or grey — or say Snoopy, Lucy, Charlie Brown, Linus, Peppermint Patty, Sally, Marcie, or Woodstock.';
  }
  if(/\b(open|show|go to)\s+(my\s+)?reminders\b/.test(s)){navigate('reminders');return 'Here are your reminders.';}
  if(/\b(open|show|go to)\s+(my\s+)?notes\b/.test(s)){navigate('notes');return 'Here are your notes.';}
