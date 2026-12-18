@@ -864,7 +864,7 @@ body[data-theme="woodstock"]::before{background-image:radial-gradient(ellipse at
 
    <form class="chat-input" id="chatForm">
     <input id="chatInput" placeholder="Message Snoopy..." autocomplete="off" required>
-    <button class="primary">Send</button>
+    <button class="primary" type="submit">Send</button>
    </form>
 
    <div class="chat-suggestions">
@@ -1355,6 +1355,8 @@ function updateCharacterArtwork(){
 /* NAVIGATION */
 
 function navigate(page){
+ if(!$(page))return;
+ try{sessionStorage.setItem('snoopyslist_active_page',page);}catch(e){}
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  $(page).classList.add('active');
  document.querySelectorAll('.nav-btn').forEach(b=>{
@@ -1849,27 +1851,28 @@ function ask(text){
  sendChat();
 }
 
-$('chatForm').onsubmit=e=>{
+$('chatForm').addEventListener('submit',e=>{
  e.preventDefault();
+ e.stopPropagation();
  sendChat();
-};
+});
 
 function setAssistant(){chatAssistant='snoopy';localStorage.setItem('snoopyslist_assistant','snoopy');$('chatAssistantName').textContent='Snoopy';$('chatInput').placeholder='Message Snoopy...';$('typing').textContent='Snoopy is thinking...';$('talkSnoopy').classList.add('active');$('chatBox').innerHTML='';if(!chatHistories.snoopy.length)addMessage('Hey! I’m Snoopy. What shall we organize?','bot');else chatHistories.snoopy.forEach(message=>showMessage(message.text,message.type));}
 function sendChat(){
- let text=$('chatInput').value.trim();
+ const input=$('chatInput');
+ const text=input.value.trim();
  if(!text)return;
- $('chatInput').value='';
+ input.value='';
  const respondingAssistant=chatAssistant;
  addMessageFor(respondingAssistant,text,'user');
  $('typing').style.display='block';
- setTimeout(()=>{
-  const currentAssistant=chatAssistant;
-  chatAssistant=respondingAssistant;
-  let result=snoopyCommand(text);
-  chatAssistant=currentAssistant;
+ window.setTimeout(()=>{
+  let result='I had trouble processing that message. Please try again.';
+  try{result=snoopyCommand(text)||'I’m here. What would you like to talk about?';}
+  catch(error){console.error('Snoopy chat error:',error);}
   $('typing').style.display='none';
   addMessageFor(respondingAssistant,result,'bot');
- },350);
+ },250);
 }
 
 function clearChat(){
@@ -2028,7 +2031,6 @@ function snoopyCommand(original){
   const time=snoopyParseTime(raw)||'';
   const repeat=snoopyParseRepeat(raw)||'none';
   addEvent({title,date,time,category:'Personal',repeat,details:''});
-  navigate('calendar');
   return 'Added “'+title+'” to your calendar for '+prettyDate(date)+(time?' at '+time:'')+(repeat!=='none'?' — repeating '+repeat:'')+'. I’ll use today if you leave out a date, and I’ll leave the time blank if you do not mention one.';
  }
  // Keep the other organizer features available without follow-up questions.
@@ -2036,13 +2038,12 @@ function snoopyCommand(original){
   let title=raw.replace(/^(please\s+)?(can you\s+)?(add|create|save|write)\s+/i,'').replace(/\b(?:to|in|on)\s+my\s+reminders?\b/ig,'').replace(/\breminder\b/ig,'').replace(/\b(?:today|tomorrow|next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,'').replace(/\b(?:at\s*)?\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/ig,'').trim()||'New reminder';
   const date=snoopyParseDate(raw)||today(),time=snoopyParseTime(raw)||'';
   addReminder({title,date,time,details:'',priority:'Normal',category:'Personal',repeat:snoopyParseRepeat(raw)||'none',subtasks:[],done:false});
-  navigate('reminders');
   return 'Added “'+title+'” to your reminders for '+prettyDate(date)+(time?' at '+time:'')+'.';
  }
  if(/^(please\s+)?(can you\s+)?(add|create|save|write)\b/.test(s)&&/\b(note|notes|write down)\b/.test(s)){
   let title=raw.replace(/^(please\s+)?(can you\s+)?(add|create|save|write)\s+/i,'').replace(/\b(?:to|in|on)\s+my\s+notes?\b/ig,'').replace(/\bnotes?\b/ig,'').replace(/\bwrite down\b/ig,'').trim()||'Quick note';
   notes.push({id:uid(),title,text:'',folder:'Personal',tags:[],color:'#c9e5df',favorite:false,updated:new Date().toISOString()});
-  save();renderAll();logActivity('Created note: '+title);navigate('notes');
+  save();renderAll();logActivity('Created note: '+title);
   return 'Saved “'+title+'” in your Notes.';
  }
 
@@ -2152,6 +2153,7 @@ $('todayLabel').textContent=new Date().toLocaleDateString(undefined,{
 renderAll();
 updateCharacterArtwork();
 setAssistant();
+try{const savedPage=sessionStorage.getItem('snoopyslist_active_page');if(savedPage&&$(savedPage))navigate(savedPage);}catch(e){}
 
 
 
